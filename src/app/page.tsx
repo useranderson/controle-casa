@@ -1,11 +1,12 @@
-import { BookOpen, ChevronDown, House, Plug, Wifi } from "lucide-react";
+import { Cloud, House, Wifi } from "lucide-react";
 import { connection } from "next/server";
-import { loadTuyaConfig } from "@/lib/tuya-config";
+import { loadTuyaConfig, loadTuyaProject } from "@/lib/tuya-config";
 import { DevicePanel } from "./device-panel";
 
 export default async function Home() {
   await connection();
   const { devices, error } = loadTuyaConfig();
+  const { project, error: projectError } = loadTuyaProject();
 
   return (
     <>
@@ -15,7 +16,9 @@ export default async function Home() {
             <span className="brand-icon"><House size={19} aria-hidden="true" /></span>
             Casa Inteligente
           </div>
-          <span className="local-label"><Wifi size={16} aria-hidden="true" /> Rede local</span>
+          <span className="local-label">
+            {project ? <><Cloud size={16} aria-hidden="true" /> Tuya Cloud</> : <><Wifi size={16} aria-hidden="true" /> Rede local</>}
+          </span>
         </div>
       </header>
 
@@ -32,30 +35,10 @@ export default async function Home() {
           </div>
         </section>
 
-        {devices.length ? (
-          <DevicePanel devices={devices.map(({ id, name }) => ({ id, name }))} />
-        ) : (
-          <section className="devices-section" aria-labelledby="devices-title">
-            <h2 id="devices-title">Dispositivos</h2>
-            {error && <p className="config-error" role="alert">{error}</p>}
-            <div className="empty-state">
-              <span className="empty-icon"><Plug size={27} aria-hidden="true" /></span>
-              <h3>{error ? "Revise a configuração" : "Nenhum dispositivo configurado"}</h3>
-              <p>Configure um aparelho Tuya já pareado para começar.</p>
-              <details className="setup">
-                <summary className="button">
-                  <BookOpen size={16} aria-hidden="true" /> Como configurar
-                  <ChevronDown className="setup-chevron" size={15} aria-hidden="true" />
-                </summary>
-                <ol className="setup-steps">
-                  <li>Copie <code>.env.example</code> para <code>.env.local</code>.</li>
-                  <li>Preencha o IP, o ID, a chave local e a versão do aparelho em <code>TUYA_DEVICES</code>.</li>
-                  <li>Reinicie o servidor e abra este painel novamente.</li>
-                </ol>
-              </details>
-            </div>
-          </section>
-        )}
+        <DevicePanel
+          initial={{ devices: devices.map(({ id, name }) => ({ id, name })), error: projectError ?? error }}
+          projectConfigured={Boolean(project)}
+        />
       </main>
     </>
   );

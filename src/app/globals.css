@@ -274,6 +274,8 @@ button, summary { -webkit-tap-highlight-color: transparent; }
   gap: 13px;
 }
 
+.device-info[data-unavailable="true"] { grid-template-columns: auto minmax(0, 1fr); }
+
 .device-icon {
   width: 45px;
   height: 45px;
