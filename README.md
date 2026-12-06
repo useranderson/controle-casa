@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Casa Inteligente
 
-## Getting Started
+Painel Next.js para consultar o estado e ligar ou desligar dispositivos Tuya pela rede local. O servidor usa a biblioteca [TuyAPI](https://github.com/codetheweb/tuyapi) e precisa conseguir acessar o IP dos aparelhos pela porta TCP 6668.
 
-First, run the development server:
+## Rodar o painel
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+cp .env.example .env.local
+npm run dev -- --hostname 127.0.0.1 --port 3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [http://localhost:3001](http://localhost:3001). Com a lista vazia, a tela mostra os passos de configuração. Para acessar de outro aparelho na rede de casa, inicie o servidor com `--hostname 0.0.0.0` e abra `http://IP-DO-SERVIDOR:3001`. O painel pressupõe uma rede confiável, pois qualquer pessoa com acesso ao servidor pode enviar comandos.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Adicionar um dispositivo
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Use um aparelho já pareado e compatível com o protocolo local. Edite `TUYA_DEVICES` no `.env.local` com um objeto por aparelho e reinicie o servidor.
 
-## Learn More
+| Campo | Valor |
+| --- | --- |
+| `id` | ID do dispositivo informado pela Tuya |
+| `name` | Nome que aparece no painel |
+| `ip` | IPv4 local do dispositivo |
+| `key` | Chave local de 16 caracteres do dispositivo |
+| `version` | Versão do protocolo local, de `"3.1"` a `"3.5"` |
+| `dps` | Número do datapoint booleano de liga/desliga. O padrão é `1`. |
 
-To learn more about Next.js, take a look at the following resources:
+```dotenv
+TUYA_DEVICES='[{"id":"id-do-dispositivo","name":"Tomada da sala","ip":"192.168.1.100","key":"chave-local-aqui","version":"3.3","dps":1}]'
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+O [.env.example](.env.example) contém apenas valores fictícios. Guarde as chaves reais no `.env.local`, que está no `.gitignore`. O servidor lê `TUYA_DEVICES` e manda ao navegador somente o ID, o nome e o estado dos dispositivos. Se uma chave contiver `$`, escreva `\$` no `.env.local` para evitar a expansão de variáveis pelo Next.js. Para obter a chave e identificar a versão do protocolo, consulte o [guia de configuração da TuyAPI](https://github.com/codetheweb/tuyapi/blob/master/docs/SETUP.md).

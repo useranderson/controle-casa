@@ -1,69 +1,62 @@
-import Image from "next/image";
+import { BookOpen, ChevronDown, House, Plug, Wifi } from "lucide-react";
+import { connection } from "next/server";
+import { loadTuyaConfig } from "@/lib/tuya-config";
+import { DevicePanel } from "./device-panel";
 
-export default function Home() {
+export default async function Home() {
+  await connection();
+  const { devices, error } = loadTuyaConfig();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <header className="site-header">
+        <div className="shell header-content">
+          <div className="brand">
+            <span className="brand-icon"><House size={19} aria-hidden="true" /></span>
+            Casa Inteligente
+          </div>
+          <span className="local-label"><Wifi size={16} aria-hidden="true" /> Rede local</span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      </header>
+
+      <main className="shell dashboard">
+        <section className="hero" aria-labelledby="page-title">
+          <div className="hero-copy">
+            <h1 id="page-title">Controle sua casa</h1>
+            <p>Consulte o estado e controle seus aparelhos Tuya.</p>
+          </div>
+          <div className="hero-art" aria-hidden="true">
+            <div className="hero-ring hero-ring-outer" />
+            <div className="hero-ring hero-ring-inner" />
+            <div className="hero-icon"><House size={44} strokeWidth={1.35} /></div>
+          </div>
+        </section>
+
+        {devices.length ? (
+          <DevicePanel devices={devices.map(({ id, name }) => ({ id, name }))} />
+        ) : (
+          <section className="devices-section" aria-labelledby="devices-title">
+            <h2 id="devices-title">Dispositivos</h2>
+            {error && <p className="config-error" role="alert">{error}</p>}
+            <div className="empty-state">
+              <span className="empty-icon"><Plug size={27} aria-hidden="true" /></span>
+              <h3>{error ? "Revise a configuração" : "Nenhum dispositivo configurado"}</h3>
+              <p>Configure um aparelho Tuya já pareado para começar.</p>
+              <details className="setup">
+                <summary className="button">
+                  <BookOpen size={16} aria-hidden="true" /> Como configurar
+                  <ChevronDown className="setup-chevron" size={15} aria-hidden="true" />
+                </summary>
+                <ol className="setup-steps">
+                  <li>Copie <code>.env.example</code> para <code>.env.local</code>.</li>
+                  <li>Preencha o IP, o ID, a chave local e a versão do aparelho em <code>TUYA_DEVICES</code>.</li>
+                  <li>Reinicie o servidor e abra este painel novamente.</li>
+                </ol>
+              </details>
+            </div>
+          </section>
+        )}
       </main>
-    </div>
+    </>
   );
 }
