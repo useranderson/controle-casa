@@ -220,7 +220,18 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 .button:disabled { color: var(--muted); cursor: wait; }
 
 .setup { margin-top: 22px; }
-.setup summary { list-style: none; }
+.setup summary {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+  list-style: none;
+}
+
+.setup .button:hover {
+  border-color: #173d2f;
+  background: #173d2f;
+}
+
 .setup summary::-webkit-details-marker { display: none; }
 .setup[open] .setup-chevron { transform: rotate(180deg); }
 
